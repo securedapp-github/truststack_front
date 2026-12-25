@@ -338,7 +338,7 @@ export function LandingPage() {
               Credit Schedule
             </a>
             <a
-              href="http://localhost:4000/docs"
+              href="https://truststack-be.securedapp.io/docs"
               target="_blank"
               rel="noreferrer"
               className="transition hover:text-slate-950"
