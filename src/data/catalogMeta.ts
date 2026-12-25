@@ -1,11 +1,20 @@
 import type { ServiceCategory } from '@/types/api';
 
+export interface ServiceActionMeta {
+  id: string;
+  label: string;
+  endpoint: string;
+  method: 'POST' | 'GET';
+  samplePayload: Record<string, unknown>;
+}
+
 export interface ServiceEndpointMeta {
   code: string;
   endpoint: string;
   method: 'POST' | 'GET';
   samplePayload: Record<string, unknown>;
   highlights: string[];
+  actions?: ServiceActionMeta[];
 }
 
 export const CATEGORY_LABELS: Record<ServiceCategory, string> = {
@@ -182,6 +191,22 @@ export const SERVICE_ENDPOINT_META: Record<string, ServiceEndpointMeta> = {
     method: 'POST',
     samplePayload: { phoneNumber: '+919876543210', expiryMinutes: 5 },
     highlights: ['Carrier-grade SMS OTP', 'Hashed challenge store', 'Brute-force lockout'],
+    actions: [
+      {
+        id: 'send',
+        label: 'Send Mobile OTP',
+        endpoint: '/verify/otp/mobile/send',
+        method: 'POST',
+        samplePayload: { phoneNumber: '+919876543210', expiryMinutes: 5 },
+      },
+      {
+        id: 'verify',
+        label: 'Verify Mobile OTP',
+        endpoint: '/verify/otp/mobile/verify',
+        method: 'POST',
+        samplePayload: { challengeId: 'otp_ch_paste_here', otp: '123456' },
+      },
+    ],
   },
   OTP_EMAIL: {
     code: 'OTP_EMAIL',
@@ -189,6 +214,22 @@ export const SERVICE_ENDPOINT_META: Record<string, ServiceEndpointMeta> = {
     method: 'POST',
     samplePayload: { email: 'user@company.in', expiryMinutes: 10 },
     highlights: ['Pooled SMTP delivery', 'Branded TrustStack mail', 'Attempt rate protection'],
+    actions: [
+      {
+        id: 'send',
+        label: 'Send Email OTP',
+        endpoint: '/verify/otp/email/send',
+        method: 'POST',
+        samplePayload: { email: 'user@company.in', expiryMinutes: 10 },
+      },
+      {
+        id: 'verify',
+        label: 'Verify Email OTP',
+        endpoint: '/verify/otp/email/verify',
+        method: 'POST',
+        samplePayload: { challengeId: 'otp_ch_paste_here', otp: '123456' },
+      },
+    ],
   },
   OTP_WHATSAPP: {
     code: 'OTP_WHATSAPP',
@@ -196,6 +237,22 @@ export const SERVICE_ENDPOINT_META: Record<string, ServiceEndpointMeta> = {
     method: 'POST',
     samplePayload: { whatsappNumber: '+919876543210', expiryMinutes: 5 },
     highlights: ['WhatsApp Business API', 'High conversion fallback', 'Cryptographic OTP hash'],
+    actions: [
+      {
+        id: 'send',
+        label: 'Send WhatsApp OTP',
+        endpoint: '/verify/otp/whatsapp/send',
+        method: 'POST',
+        samplePayload: { whatsappNumber: '+919876543210', expiryMinutes: 5 },
+      },
+      {
+        id: 'verify',
+        label: 'Verify WhatsApp OTP',
+        endpoint: '/verify/otp/whatsapp/verify',
+        method: 'POST',
+        samplePayload: { challengeId: 'otp_ch_paste_here', otp: '123456' },
+      },
+    ],
   },
   ESIGN_MULTIPARTY: {
     code: 'ESIGN_MULTIPARTY',

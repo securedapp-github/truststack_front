@@ -10,6 +10,7 @@ export function VerifyPlaygroundPage() {
   const { refreshSession } = useAuth();
   const [services, setServices] = useState<ServiceCatalogItem[]>([]);
   const [selectedCode, setSelectedCode] = useState('KYC_PAN');
+  const [selectedActionId, setSelectedActionId] = useState<string>('');
   const [payloadText, setPayloadText] = useState('');
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
@@ -22,7 +23,15 @@ export function VerifyPlaygroundPage() {
       const initialCode = firstEnabled?.code || list[0]?.code || 'KYC_PAN';
       setSelectedCode(initialCode);
       const meta = SERVICE_ENDPOINT_META[initialCode];
-      setPayloadText(JSON.stringify(meta?.samplePayload || {}, null, 2));
+      const firstAction = meta?.actions?.[0];
+      setSelectedActionId(firstAction?.id || '');
+      setPayloadText(
+        JSON.stringify(
+          firstAction?.samplePayload || meta?.samplePayload || {},
+          null,
+          2,
+        ),
+      );
     });
   }, []);
 
@@ -31,15 +40,47 @@ export function VerifyPlaygroundPage() {
     setResult(null);
     setError(null);
     const meta = SERVICE_ENDPOINT_META[code];
-    setPayloadText(JSON.stringify(meta?.samplePayload || {}, null, 2));
+    const firstAction = meta?.actions?.[0];
+    setSelectedActionId(firstAction?.id || '');
+    setPayloadText(
+      JSON.stringify(
+        firstAction?.samplePayload || meta?.samplePayload || {},
+        null,
+        2,
+      ),
+    );
+  };
+
+  const handleSelectAction = (actionId: string) => {
+    const meta = SERVICE_ENDPOINT_META[selectedCode];
+    const action = meta?.actions?.find((a) => a.id === actionId);
+    if (!action) return;
+    setSelectedActionId(actionId);
+    setError(null);
+
+    // Auto-fill challengeId & sandboxOtp from the previous send OTP response if available
+    let nextPayload = action.samplePayload;
+    if (action.id === 'verify' && result?.data && typeof result.data === 'object') {
+      const data = result.data as Record<string, unknown>;
+      if (typeof data.challengeId === 'string') {
+        nextPayload = {
+          challengeId: data.challengeId,
+          otp: typeof data.sandboxOtp === 'string' ? data.sandboxOtp : '123456',
+        };
+      }
+    }
+    setPayloadText(JSON.stringify(nextPayload, null, 2));
   };
 
   const selectedService = services.find((s) => s.code === selectedCode);
   const meta = SERVICE_ENDPOINT_META[selectedCode];
+  const activeAction = meta?.actions?.find((a) => a.id === selectedActionId);
+  const activeEndpoint = activeAction?.endpoint || meta?.endpoint || '';
+  const activeMethod = activeAction?.method || meta?.method || 'POST';
   const isActivated = selectedService?.orgActivation?.isEnabled ?? false;
 
   const handleRun = async () => {
-    if (!meta) return;
+    if (!activeEndpoint) return;
     setError(null);
     setResult(null);
     let parsed: Record<string, unknown>;
@@ -52,7 +93,7 @@ export function VerifyPlaygroundPage() {
 
     setRunning(true);
     try {
-      const res = await api.executeVerification(meta.endpoint, parsed);
+      const res = await api.executeVerification(activeEndpoint, parsed);
       setResult(res);
       await refreshSession();
     } catch (err) {
@@ -110,12 +151,31 @@ export function VerifyPlaygroundPage() {
             </div>
           )}
 
+          {meta?.actions && meta.actions.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {meta.actions.map((action) => (
+                <button
+                  key={action.id}
+                  type="button"
+                  onClick={() => handleSelectAction(action.id)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                    selectedActionId === action.id
+                      ? 'border-indigo-600 bg-indigo-600 text-white'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {action.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {meta && (
             <div className="rounded-xl bg-slate-900 px-3.5 py-2.5 font-mono text-xs text-slate-200">
               <span className="mr-2 rounded bg-emerald-500/20 px-1.5 py-0.5 text-emerald-400">
-                {meta.method}
+                {activeMethod}
               </span>
-              /api/v1{meta.endpoint}
+              /api/v1{activeEndpoint}
             </div>
           )}
 

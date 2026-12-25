@@ -86,10 +86,9 @@ export function AppShell() {
               to={item.to}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:bg-slate-800/80 hover:text-white'
+                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${isActive
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:bg-slate-800/80 hover:text-white'
                 }`
               }
             >
@@ -108,10 +107,9 @@ export function AppShell() {
               to="/app/super-admin"
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-amber-500 text-slate-950 font-semibold'
-                    : 'text-amber-300 hover:bg-amber-500/10'
+                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${isActive
+                  ? 'bg-amber-500 text-slate-950 font-semibold'
+                  : 'text-amber-300 hover:bg-amber-500/10'
                 }`
               }
             >
@@ -199,7 +197,7 @@ export function AppShell() {
               </span>
             </Link>
             <a
-              href="http://localhost:4000/docs"
+              href="https://truststack-be.securedapp.io/docs"
               target="_blank"
               rel="noreferrer"
               className="hidden rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 sm:inline-block"
